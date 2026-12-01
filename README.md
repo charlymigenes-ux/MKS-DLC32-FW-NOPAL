@@ -1,6 +1,6 @@
 <div align="center">
 
-# M+X · Firmware abierto para láser y CNC
+# M+X · Firmware abierto para láser, CNC y dibujo
 
 **Grbl_ESP32 con interfaz web propia y pantalla táctil rediseñada, en español, inglés, portugués y chino**
 
@@ -14,7 +14,7 @@
 
 <br>
 
-[![Probado en](https://img.shields.io/badge/probado%20en-MKS%20LTS%20V1.1%20%C2%B7%20TTS%2055%20PRO%205W-1f2333?style=flat-square&labelColor=2de0a7&color=1f2333)](#-hardware-probado)
+[![Elige tu versión](https://img.shields.io/badge/4%20versiones-elige%20la%20de%20tu%20placa-2de0a7?style=flat-square&labelColor=1f2333)](#-elige-tu-versión)
 
 <br>
 
@@ -31,11 +31,32 @@
 
 ## Contenido
 
-[Hardware probado](#-hardware-probado) · [Qué incluye](#-qué-incluye) · [Pantalla LCD](#-pantalla-táctil-lcd) · [WebUI](#-webui) · [Modo láser y seguridad](#-modo-láser-y-seguridad) · [Sonidos](#-sonidos) · [Idiomas](#-idiomas) · [Ajustes `$`](#-ajustes--clave) · [Compilar y flashear](#-compilar-y-flashear) · [Actualizar la WebUI](#-actualizar-la-webui-sin-cable) · [Imagen de inicio](#-imagen-de-inicio) · [Simulador](#-simulador-del-lcd-y-capturas) · [Estructura](#-estructura-del-repositorio) · [Problemas frecuentes](#-problemas-frecuentes) · [Qué cambió](#-qué-cambió-respecto-al-firmware-de-mks) · [Créditos](#-créditos-y-licencia)
+[Elige tu versión](#-elige-tu-versión) · [Hardware probado](#-hardware-probado) · [Qué incluye](#-qué-incluye) · [Pantalla LCD](#-pantalla-táctil-lcd) · [WebUI](#-webui) · [Modo láser y seguridad](#-modo-láser-y-seguridad) · [Sonidos](#-sonidos) · [Idiomas](#-idiomas) · [Ajustes `$`](#-ajustes--clave) · [Compilar y flashear](#-compilar-y-flashear) · [Actualizar la WebUI](#-actualizar-la-webui-sin-cable) · [Imagen de inicio](#-imagen-de-inicio) · [Simulador](#-simulador-del-lcd-y-capturas) · [Estructura](#-estructura-del-repositorio) · [Problemas frecuentes](#-problemas-frecuentes) · [Qué cambió](#-qué-cambió-respecto-al-firmware-de-mks) · [Créditos](#-créditos-y-licencia)
+
+---
+
+## 🧭 Elige tu versión
+
+Cada versión vive en su propia rama. **Elige la que corresponde a tu placa** antes de compilar o flashear.
+
+| Para qué | Placa o máquina | Rama | Entorno | Qué se ha probado |
+|---|---|---|---|---|
+| **Láser** | MKS LTS V1.1 (8 MB) con TTS 55 PRO de 5 W | `main` (esta) | `mks_dlc32_8mb` | La combinación base del proyecto |
+| **Sculpfun S30** | Sculpfun S30 Pro, Max y Ultra (sin pantalla) | [`sculpfun`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/sculpfun) | `sculpfun_s30` | Funcionando en S30 Pro, Max y Ultra. En la Pro (ESP32 de 4 MB): grabado, corte, WebUI y asistencia de aire con `M8` (GPIO21) y `M7` (GPIO22) |
+| **Dibujo con pluma** (eje Z con motor) | MKS DLC32 V2.0 de Makerbase | [`plotter`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/plotter) | `mks_dlc32_v2_1_plotter` | Probada con la tabla de fábrica de 4 MB. El arranque y la WebUI también se verificaron con la tabla de 8 MB |
+| **Dibujo con pluma** (servo RC) | MKS DLC32 V2.0 de Makerbase | [`plotter-servo`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/plotter-servo) | `mks_dlc32_v2_1_plotter_servo` | Servo, homing y pantalla probados en la máquina |
+
+En las ramas de dibujo la placa aparece como V2.1 y los entornos llevan `v2_1` en el nombre: escribe los nombres de los entornos tal como están en la tabla.
+
+> [!CAUTION]
+> **No flashees la versión de otra placa:** los pines cambian de una a otra. Antes de conectar un servo, lee las
+> instrucciones de la rama [`plotter-servo`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/plotter-servo): conectarlo al conector del láser lo quema.
 
 ---
 
 ## 🧪 Hardware probado
+
+La rama `main` se desarrolla sobre esta combinación:
 
 | Dato | Detalle |
 |---|---|
@@ -44,15 +65,23 @@
 | **Chip** | ESP32-D0WD, flash de **8 MB** |
 
 > [!IMPORTANT]
-> **Este firmware se desarrolla y prueba solo en esa combinación.** En otras placas o máquinas puede
-> funcionar, pero no está verificado: revisa los pasos por mm (`$100`–`$102`), la velocidad y el recorrido
-> (`$110`–`$132`) y el modo láser (`$32`) **antes de mover nada**.
+> **Las pruebas de una rama no valen para las demás.** En cualquier placa o máquina que no aparezca en
+> [Elige tu versión](#-elige-tu-versión) el firmware puede funcionar, pero no está verificado. En todos los casos,
+> revisa los pasos por mm (`$100`–`$102`), la velocidad y el recorrido (`$110`–`$132`) y el modo láser (`$32`)
+> **antes de mover nada**.
 
 | Placa | Estado |
 |---|---|
 | MKS LTS V1.1 (8 MB) | ✅ Probada: entorno `mks_dlc32_8mb` |
-| MKS DLC32 **V2.x** (4 u 8 MB) | ⚠️ **Sin probar.** Hay entornos experimentales (`mks_dlc32_v2_1` de 4 MB y `mks_dlc32_v2_1_8mb` de 8 MB) con el mapa de pines de la V2 (salida del láser GPIO32, sonda GPIO22), que coincide con el mapa publicado de MKS pero **no está verificado en una placa**. Esta placa no entra sola en modo de descarga desde el USB: hay que llevar IO0 (`SDA` del conector «I²C interface») a GND al arrancar |
-| Otras (Sculpfun, AVR, STM32…) | ❌ No compatible: el firmware es específico de la MKS DLC32 |
+| Sculpfun S30 Pro, Max y Ultra | ✅ Funcionando, solo con la rama [`sculpfun`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/sculpfun) |
+| MKS DLC32 **V2.0** para dibujo | ✅ Probada con las ramas [`plotter`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/plotter) y [`plotter-servo`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/plotter-servo) |
+| MKS DLC32 **V2.x** como **láser** (4 u 8 MB) | ⚠️ **Sin probar.** Los entornos `mks_dlc32_v2_1` (4 MB) y `mks_dlc32_v2_1_8mb` (8 MB) de esta rama son experimentales: usan el mapa de pines de la V2 (salida del láser GPIO32, sonda GPIO22), que coincide con el publicado por MKS, pero no está verificado en una placa |
+| Otras (AVR, STM32…) | ❌ No compatibles |
+
+> [!NOTE]
+> **Programación por USB en la DLC32 V2.0:** puede no entrar en modo de descarga con la secuencia por defecto de
+> algunas herramientas, porque su circuito de reset cruza DTR y RTS. La rama [`plotter`](https://github.com/charlymigenes-ux/MKS-DLC32-FW-NOPAL/tree/plotter) explica la
+> secuencia. Como alternativa, lleva IO0 (`SDA` del conector «I²C interface») a GND al arrancar.
 
 ## ✨ Qué incluye
 
@@ -327,6 +356,8 @@ Resultado esperado: **Flash ≈ 47 %, RAM ≈ 25 %**.
 | `mks_dlc32_v2_1` | MKS DLC32 **V2.x, flash de 4 MB** (**experimental, sin probar**) |
 | `mks_dlc32_v2_1_8mb` | MKS DLC32 **V2.x, flash de 8 MB** (**experimental, sin probar**) |
 | `mks_dlc32_v2_1_CoreXY` | Entorno original de MKS para CoreXY, sin probar |
+
+Los entornos de Sculpfun S30 y de dibujo solo existen en sus ramas: consulta [Elige tu versión](#-elige-tu-versión).
 
 > [!WARNING]
 > **Flashea solo con la máquina parada.** Abrir el puerto serie reinicia el ESP32 y detiene el trabajo. Y que **ningún otro programa tenga el puerto abierto** (monitores serie, gestores de impresoras…): un flasheo a medias deja la placa sin firmware hasta repetirlo.
