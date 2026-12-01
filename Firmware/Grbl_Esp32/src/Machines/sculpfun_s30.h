@@ -7,7 +7,8 @@
     Los pines salen del SculpFun.h oficial (Sculpfun-design/S30-Series-Software-Firmware) y de la lectura
     de los ajustes `$` de una S30 Pro real. Los motores van por GPIO directos (no hay registros I2S).
 
-    Estado: SIN PROBAR con motores ni laser conectados; solo se verifico que compila.
+    Estado: probada por el autor en S30 Pro, Max y Ultra. En la S30 Pro se probaron grabado, corte,
+    WebUI y asistencia de aire (M8 y M7).
 */
 
 #ifdef ENABLE_SD_CARD
